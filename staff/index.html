@@ -55,8 +55,6 @@
   .person .num{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.2em;color:var(--mute)}
   .person .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .person input,.person select{height:44px}
-  .person .kids{display:none;flex-direction:column;gap:12px;padding-top:4px;border-top:1px dashed var(--line);margin-top:4px;padding-top:12px}
-  .person.has-kids .kids{display:flex}
   .rm{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:transparent;color:var(--mute);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:50%}
   .rm:hover{background:#e9e6df}
   .person:first-child .rm{display:none}
@@ -66,7 +64,7 @@
   .seatnote{margin:0;padding:12px 16px;background:transparent;border-left:2px solid var(--ink);font-size:12.5px;line-height:1.9;color:var(--ink)}
   .lead{margin:6px 0 0;font-size:12px;line-height:1.8;color:var(--mute)}
   .field{display:flex;flex-direction:column;gap:8px}
-  label,.lbl{font-size:12px;letter-spacing:.1em;color:var(--mute)}
+  label{font-size:12px;letter-spacing:.1em;color:var(--mute)}
   .req{color:var(--warn)}
   input,select,textarea{width:100%;font-family:inherit;font-size:16px;color:var(--ink);border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0;padding:0 2px}
   input,select{height:48px}
@@ -74,11 +72,6 @@
   input::placeholder,textarea::placeholder{color:var(--soft)}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
 
-  .seg{display:flex;gap:10px}
-  .seg input{position:absolute;opacity:0;width:0;height:0}
-  .seg label{flex:1 1 0;height:52px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:2px;font-size:14px;letter-spacing:.2em;color:var(--ink);cursor:pointer;transition:.15s}
-  .seg input:checked+label{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
-  .seg input:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px}
 
   .section{display:flex;flex-direction:column;gap:20px;padding-top:24px;border-top:1px solid var(--line)}
   .section-title{font-family:'Noto Serif JP',serif;font-size:14px;letter-spacing:.1em}
@@ -285,32 +278,8 @@
           <label>ふりがな</label>
           <input type="text" class="p-kana" placeholder="やまだ たろう">
         </div>
-      </div>
-      <div class="field kids-toggle">
-        <span class="lbl">お子様の参加希望（抽選）</span>
-        <div class="seg">
-          <input type="radio" id="k${i}-no" name="kids${i}" value="希望しない" checked>
-          <label for="k${i}-no">希望しない</label>
-          <input type="radio" id="k${i}-yes" name="kids${i}" value="希望する">
-          <label for="k${i}-yes">希望する</label>
-        </div>
-      </div>
-      <div class="kids">
-        <div class="row">
-          <div class="field">
-            <label>お子様の人数</label>
-            <select class="p-kcount"><option>1名</option><option>2名</option><option>3名</option><option>4名</option><option>5名以上</option></select>
-          </div>
-          <div class="field">
-            <label>年齢（人数分）</label>
-            <input type="text" class="p-kages" placeholder="例：5歳、2歳">
-          </div>
-        </div>
       </div>`;
     el.querySelector('.rm').addEventListener('click', () => { el.remove(); renumber(); });
-    el.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
-      el.classList.toggle('has-kids', el.querySelector('input[type=radio]:checked').value === '希望する');
-    }));
     people.appendChild(el);
     renumber();
   }
@@ -329,13 +298,10 @@
     const attend = '出席';
     if (!form.group.value) { return fail('所属を選択してください'); }
     const list = [...people.children].map(el => {
-      const wantKids = attend === '出席' && el.querySelector('input[type=radio]:checked').value === '希望する';
       return {
         form: 'staff', attend, group: form.group.value,
         name: el.querySelector('.p-name').value.trim(), kana: el.querySelector('.p-kana').value.trim(),
-        kids: wantKids ? '希望する' : '希望しない',
-        kidsCount: wantKids ? el.querySelector('.p-kcount').value : '',
-        kidsAges: wantKids ? el.querySelector('.p-kages').value.trim() : '',
+        kids: '希望しない', kidsCount: '', kidsAges: '',
         allergy: '', sentAt: new Date().toISOString()
       };
     }).filter(d => d.name);
